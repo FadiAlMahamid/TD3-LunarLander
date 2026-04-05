@@ -1,0 +1,93 @@
+# ===================================================================
+# TD3 (Twin Delayed DDPG) on LunarLanderContinuous-v3
+# ===================================================================
+
+# --- Environment Settings ---
+environment:
+  name: "LunarLanderContinuous-v3"
+
+# --- Reproducibility ---
+seed: 42
+
+# --- Training Loop Settings ---
+training:
+  # Total environment timesteps to train for.
+  total_timesteps: 1000000
+
+  # Average reward (over plot_window episodes) that triggers early stopping.
+  # LunarLanderContinuous-v3 is considered "solved" at an average of 200.
+  target_reward: 200
+
+  # How often (in episodes) to print progress to the console.
+  print_every: 50
+
+  # How often (in episodes) to save a checkpoint of the model and history.
+  # Set to 0 to disable periodic checkpointing (only saves at the end).
+  checkpoint_every: 200
+
+  # Window size for computing the moving average of rewards in logs and plots.
+  # Also used for early stopping checks.
+  plot_window: 50
+
+  # Number of episodes to run during deployment visualization.
+  deploy_trials: 5
+
+  # Execution mode:
+  #   "new"    - Train from scratch
+  #   "resume" - Load saved model and history, then continue training
+  #   "deploy" - Load saved model and visualize the agent playing
+  mode: "new"
+
+# --- Agent Hyperparameters ---
+agent:
+  # Learning rate for the actor (policy) network.
+  lr_actor: 0.0003
+
+  # Learning rate for the critic (Q-value) networks.
+  lr_critic: 0.0003
+
+  # Discount factor for future rewards.
+  gamma: 0.99
+
+  # Soft target update coefficient (Polyak averaging).
+  tau: 0.005
+
+  # Replay buffer capacity.
+  buffer_size: 1000000
+
+  # Mini-batch size sampled from the replay buffer for each gradient step.
+  batch_size: 256
+
+  # Number of random exploration steps before learning begins.
+  warmup_steps: 10000
+
+  # Standard deviation of Gaussian exploration noise added to actions.
+  exploration_noise: 0.1
+
+  # --- TD3-specific hyperparameters (Fujimoto et al., 2018) ---
+
+  # Target policy smoothing: noise added to target actions to prevent
+  # the critic from exploiting narrow peaks in the Q-function.
+  target_noise: 0.2
+
+  # Clipping range for target policy smoothing noise.
+  target_noise_clip: 0.5
+
+  # Actor update delay: the actor (and target networks) are updated
+  # only every policy_delay critic updates. This gives the critic time
+  # to converge before the actor chases a moving target.
+  policy_delay: 2
+
+  # Network architecture (shared hidden size for actor and critics).
+  hidden_size: 256
+
+  # Maximum gradient norm for gradient clipping.
+  grad_clip_norm: 0.5
+
+# --- File Paths ---
+paths:
+  results_dir: "td3_results"
+  folder_name: "TD3"
+  model_filename: "td3_lunarlander.pth"
+  history_filename: "training_history.npz"
+  plot_filename: "training_plots.png"
